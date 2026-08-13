@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B1320"
+    android:fitsSystemWindows="false">
+
+    <!-- App grid — leaves space at the bottom for the quick-settings bar -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/appGrid"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingTop="24dp"
+        android:paddingBottom="110dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:clipToPadding="false" />
+
+    <!-- Empty-state hint -->
+    <LinearLayout
+        android:id="@+id/emptyState"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No apps enabled"
+            android:textColor="#3A5A7A"
+            android:textSize="18sp"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Press Volume Down 3× to access admin"
+            android:textColor="#2A3A4A"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- ══ Samsung-style quick-settings bar ══════════════════════════════════
+         Pinned at the bottom.  WiFi / BT / Airplane toggle directly.
+         Settings tile is PIN-gated (same as before).                        -->
+    <LinearLayout
+        android:id="@+id/quickBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:background="#0B1320"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="16dp">
+
+        <!-- ── WiFi ──────────────────────────────────────────────────────── -->
+        <LinearLayout
+            android:id="@+id/wifiTile"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="4dp"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <FrameLayout
+                android:id="@+id/wifiIconBg"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:background="@drawable/bg_qs_tile_off">
+                <ImageView
+                    android:id="@+id/wifiIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_wifi"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Wi-Fi"
+                android:textColor="#90A8C0"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingTop="6dp" />
+
+            <TextView
+                android:id="@+id/wifiStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Off"
+                android:textColor="#3A5A70"
+                android:textSize="10sp"
+                android:paddingTop="1dp" />
+        </LinearLayout>
+
+        <!-- ── Bluetooth ─────────────────────────────────────────────────── -->
+        <LinearLayout
+            android:id="@+id/btTile"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="4dp"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <FrameLayout
+                android:id="@+id/btIconBg"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:background="@drawable/bg_qs_tile_off">
+                <ImageView
+                    android:id="@+id/btIcon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_bluetooth"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Bluetooth"
+                android:textColor="#90A8C0"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingTop="6dp" />
+
+            <TextView
+                android:id="@+id/btStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Off"
+                android:textColor="#3A5A70"
+                android:textSize="10sp"
+                android:paddingTop="1dp" />
+        </LinearLayout>
+
+        <!-- Thin divider -->
+        <View
+            android:layout_width="1dp"
+            android:layout_height="44dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:background="#1A3050" />
+
+        <!-- ── Settings (PIN-gated) ───────────────────────────────────────── -->
+        <LinearLayout
+            android:id="@+id/settingsTile"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="4dp"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <FrameLayout
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:background="@drawable/bg_qs_tile_off">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_settings_qs"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Settings"
+                android:textColor="#506070"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingTop="6dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PIN required"
+                android:textColor="#2A4050"
+                android:textSize="10sp"
+                android:paddingTop="1dp" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FrameLayout lets us pin the ✕ button absolutely at top-right
+     while keeping the PIN pad centred in the remaining space. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#07101A"
+    android:fitsSystemWindows="true">
+
+    <!-- ✕ Close button — top-right corner, always visible -->
+    <TextView
+        android:id="@+id/cancelText"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:gravity="center"
+        android:text="✕"
+        android:textColor="#4A90D9"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:background="@drawable/bg_num_key"
+        android:padding="0dp" />
+
+    <!-- PIN pad — centred on screen -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="32dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Admin Access"
+            android:textColor="#4A90D9"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enter PIN to continue"
+            android:textColor="#3A5A7A"
+            android:textSize="14sp"
+            android:paddingBottom="32dp" />
+
+        <!-- PIN dots -->
+        <LinearLayout
+            android:id="@+id/pinDotsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingBottom="16dp" />
+
+        <!-- Error message -->
+        <TextView
+            android:id="@+id/pinError"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Incorrect PIN"
+            android:textColor="#E05050"
+            android:textSize="13sp"
+            android:paddingBottom="24dp"
+            android:visibility="invisible" />
+
+        <!-- Number pad -->
+        <GridLayout
+            android:id="@+id/numPad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:columnCount="3"
+            android:rowCount="4" />
+
+    </LinearLayout>
+
+</FrameLayout>

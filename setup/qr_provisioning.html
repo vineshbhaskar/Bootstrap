@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bootstrap — Device Provisioning QR</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #0B1320; color: #C0D8F0; margin: 0; padding: 20px; }
+  h1   { color: #64B5F6; margin-bottom: 4px; }
+  h2   { color: #90A8C0; font-size: 1rem; margin-top: 0; font-weight: normal; }
+  .card { background: #152030; border-radius: 12px; padding: 24px; margin: 16px 0; max-width: 520px; }
+  .qr-box { text-align: center; background: white; border-radius: 8px; padding: 16px; display: inline-block; }
+  .steps { padding-left: 20px; line-height: 2; }
+  .warn  { background: #2A1A00; border-left: 4px solid #FFA040; padding: 12px 16px; border-radius: 4px; color: #FFC080; font-size: 0.9rem; }
+  .url-box { background: #0A1A2A; border: 1px solid #2A4A6A; border-radius: 6px; padding: 10px 14px;
+             font-family: monospace; font-size: 0.85rem; word-break: break-all; color: #80C0F0; margin: 8px 0; }
+  input { width: 100%; box-sizing: border-box; background: #0A1A2A; border: 1px solid #2A4A6A;
+          color: #C0D8F0; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
+  button { background: #1565C0; color: white; border: none; border-radius: 6px; padding: 10px 20px;
+           cursor: pointer; font-size: 0.9rem; margin-top: 8px; }
+  button:hover { background: #1976D2; }
+</style>
+</head>
+<body>
+
+<h1>Bootstrap Provisioning QR</h1>
+<h2>Scan during Android Setup Wizard to deploy Bootstrap as Device Owner</h2>
+
+<div class="card warn">
+  ⚠️  <strong>This requires a factory-reset device.</strong>
+  Do NOT use on a phone that already has apps or accounts — use
+  <code>setup_existing_phone.bat</code> for that.
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0; color:#64B5F6">Step 1 — Enter your APK download URL</h3>
+  <p style="color:#90A8C0; font-size:0.9rem">
+    Host <code>app-debug.apk</code> somewhere the phone can download it over WiFi.
+    <br>Options: Firebase Storage, GitHub Release, Google Drive (direct link), or any web server.
+  </p>
+  <input type="url" id="apkUrl" placeholder="https://your-server.com/bootstrap.apk"
+         oninput="buildQr()" />
+  <button onclick="buildQr()">Generate QR</button>
+</div>
+
+<div class="card" id="qrCard" style="display:none">
+  <h3 style="margin-top:0; color:#64B5F6">Step 2 — Scan this QR on the phone</h3>
+  <ol class="steps">
+    <li>Factory reset the phone</li>
+    <li>On the "Welcome / Start" screen — <strong>tap the screen 6 times quickly</strong></li>
+    <li>Connect to WiFi when prompted</li>
+    <li>Scan the QR code below</li>
+    <li>Android downloads Bootstrap, sets it as Device Owner, and launches kiosk automatically</li>
+  </ol>
+  <div class="qr-box">
+    <img id="qrImg" src="" alt="QR Code" style="width:260px; height:260px;" />
+  </div>
+  <p style="color:#90A8C0; font-size:0.85rem; margin-top:12px;">
+    Default admin PIN after setup: <strong style="color:#64B5F6">1234</strong>
+    — change it immediately via Settings (volume ↓ 3×).
+  </p>
+
+  <h3 style="color:#64B5F6">Provisioning JSON payload (for reference)</h3>
+  <div class="url-box" id="payloadBox"></div>
+</div>
+
+<script>
+// SHA-256 cert fingerprint of the debug signing key for this build, base64url-encoded.
+// Rerun setup/get_cert_hash.bat after any keystore change.
+const CERT_CHECKSUM = "dLm7Jcm-JN-vNwudzHurwkGcb_05PlFb2kKzoYcCaP8";
+const COMPONENT    = "com.beatx.bootstrap/.BootstrapAdminReceiver";
+
+function buildQr() {
+  const url = document.getElementById("apkUrl").value.trim();
+  if (!url) return;
+
+  const payload = {
+    "android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME": COMPONENT,
+    "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION": url,
+    "android.app.extra.PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM": CERT_CHECKSUM,
+    "android.app.extra.PROVISIONING_SKIP_ENCRYPTION": false,
+    "android.app.extra.PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED": true
+  };
+
+  const json = JSON.stringify(payload);
+  document.getElementById("payloadBox").textContent = JSON.stringify(payload, null, 2);
+
+  // Use the QR Server API to generate the image
+  const qrApiUrl = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&ecc=M&data="
+                   + encodeURIComponent(json);
+  document.getElementById("qrImg").src = qrApiUrl;
+  document.getElementById("qrCard").style.display = "block";
+}
+</script>
+
+</body>
+</html>

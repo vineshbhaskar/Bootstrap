@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Quick-settings toggles built into the kiosk UI -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Required on API 29+ to read scan results and connected SSID name -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Required on Android 12+ for startDiscovery() / ACTION_FOUND -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Granted once via: adb shell pm grant com.beatx.bootstrap android.permission.BLUETOOTH_PRIVILEGED
+         Required on Android 13+ for BluetoothAdapter.enable()/disable() to work. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Granted once via: adb shell pm grant com.beatx.bootstrap android.permission.WRITE_SECURE_SETTINGS
+         Required on Android 9+ for toggling airplane mode via Settings.Global. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Granted to us automatically because Bootstrap is the Device Owner. -->
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.DELETE_PACKAGES"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- See ALL installed apps — needed to populate the kiosk toggle list.
+         Bootstrap is a device-management app so QUERY_ALL_PACKAGES is appropriate. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!-- Also explicitly query BEATX so getLaunchIntentForPackage works even on
+         devices where QUERY_ALL_PACKAGES is restricted. -->
+    <queries>
+        <package android:name="${beatxPackage}" />
+    </queries>
+
+    <application
+        android:name=".BootstrapApp"
+        android:allowBackup="false"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.Bootstrap">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:lockTaskMode="if_whitelisted"
+            android:resumeWhilePausing="true"
+            android:stateNotNeeded="true">
+
+            <!-- HOME launcher only — intentionally NOT in LAUNCHER category.
+                 Bootstrap does NOT appear in the app drawer; AdminActivity does. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Device admin receiver — promoted to Device Owner via:
+             adb shell dpm set-device-owner com.beatx.bootstrap/.BootstrapAdminReceiver -->
+        <receiver
+            android:name=".BootstrapAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Dev unlock: adb shell am start -n com.beatx.bootstrap/.DevUnlockActivity
+             Lifts DISALLOW_INSTALL_APPS so adb install works. Auto re-locked on next resume. -->
+        <activity
+            android:name=".DevUnlockActivity"
+            android:exported="true" />
+
+        <!-- ══ EMERGENCY ADB ESCAPE HATCH ══════════════════════════════════
+             Requires USB debugging ON  +  correct admin PIN.
+             Usage:
+               adb shell am start -n com.beatx.bootstrap/.AdbUnlockActivity \
+                 ~~es pin "1234"
+             Wrong PIN → silent no-op (1 s throttle).
+             Correct PIN → disableKiosk() + opens AdminActivity. -->
+        <activity
+            android:name=".AdbUnlockActivity"
+            android:exported="true"
+            android:excludeFromRecents="true" />
+
+        <!-- Rescue: adb shell am start -n com.beatx.bootstrap/.SelfClearActivity
+             Clears Device Owner and exits kiosk. Requires USB debug to be on. -->
+        <activity
+            android:name=".SelfClearActivity"
+            android:exported="true" />
+
+        <!-- Custom app store — shown when BEATX is not yet installed. -->
+        <activity
+            android:name=".AppStoreActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:lockTaskMode="if_whitelisted" />
+
+        <!-- Admin PIN gate — launched by hidden 5-tap trigger. -->
+        <activity
+            android:name=".PinActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:lockTaskMode="if_whitelisted"
+            android:windowSoftInputMode="adjustPan" />
+
+        <!-- Admin panel — accessible from the app drawer (LAUNCHER) when kiosk is OFF,
+             and the target of PinActivity(ACTION_DISABLE_KIOSK) when disabling kiosk.
+             Must be exported so FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK works. -->
+        <activity
+            android:name=".AdminActivity"
+            android:exported="true"
+            android:lockTaskMode="if_whitelisted">
+            <!-- This is Bootstrap's only app-drawer icon. MainActivity is HOME-only. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Firebase command listener — keeps Firestore connection alive in background
+             so remote commands (showUnlock, endKiosk) arrive even while BEATX is open. -->
+        <service
+            android:name=".KioskCommandService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- AlarmManager-triggered periodic update check (every ~6h). -->
+        <receiver
+            android:name=".UpdateCheckReceiver"
+            android:exported="false" />
+
+        <!-- PackageInstaller commit-result callback. Internal-only, fired by the system. -->
+        <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
+
+    </application>
+</manifest>

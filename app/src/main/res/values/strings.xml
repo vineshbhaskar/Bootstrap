@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BEATX Bootstrap</string>
+    <string name="launching">Starting BEATX…</string>
+
+    <!-- Kiosk status -->
+    <string name="kiosk_status_on">Kiosk mode: ON</string>
+    <string name="kiosk_status_off">Kiosk mode: OFF</string>
+
+    <!-- Kiosk grid empty state -->
+    <string name="kiosk_empty_title">No apps enabled</string>
+    <string name="kiosk_empty_hint">Press Volume Down 3× to access admin</string>
+
+    <!-- App Store (legacy — kept for compile) -->
+    <string name="store_search_hint">Search apps…</string>
+    <string name="store_idle_hint">Search for an app to install</string>
+    <string name="store_install">Install</string>
+    <string name="store_open">Open</string>
+    <string name="store_installing">Installing…</string>
+    <string name="store_restricted_title">App Restricted</string>
+    <string name="store_restricted_msg">This app is not available on this device.\nOnly the BEATX patient app is permitted.</string>
+    <string name="store_install_no_url">Update server not configured.\nAsk admin to install via USB.</string>
+
+    <!-- PIN screen -->
+    <string name="pin_title">Admin Access</string>
+    <string name="pin_subtitle">Enter PIN to continue</string>
+    <string name="pin_wrong">Incorrect PIN</string>
+    <string name="pin_cancel">Cancel</string>
+
+    <!-- Admin panel -->
+    <string name="admin_title">Bootstrap Admin</string>
+    <string name="admin_beatx_not_installed">Not installed</string>
+    <string name="admin_beatx_installed_version">Installed: v%1$s (build %2$d)</string>
+    <string name="admin_checking_updates">Checking for updates…</string>
+    <string name="admin_latest_version">Latest: v%1$s (build %2$d)</string>
+    <string name="admin_up_to_date">Up to date</string>
+    <string name="admin_open_settings">Open Android Settings</string>
+    <string name="admin_change_pin">Change Admin PIN</string>
+    <string name="admin_exit">Exit Admin</string>
+    <string name="admin_installing">Installing update…</string>
+
+    <!-- Change PIN dialog -->
+    <string name="change_pin_title">Change Admin PIN</string>
+    <string name="change_pin_old">Current PIN</string>
+    <string name="change_pin_new">New PIN (4–8 digits)</string>
+    <string name="change_pin_confirm">Confirm new PIN</string>
+    <string name="change_pin_mismatch">New PINs don\'t match</string>
+    <string name="change_pin_wrong_old">Current PIN is incorrect</string>
+    <string name="change_pin_too_short">PIN must be 4–8 digits</string>
+    <string name="change_pin_success">PIN changed successfully</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Device admin -->
+    <string name="device_admin_label">BEATX Bootstrap admin</string>
+    <string name="device_admin_description">Locks this device to the BEATX patient app.</string>
+</resources>

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "370804213491",
+    "project_id": "applock-rx",
+    "storage_bucket": "applock-rx.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370804213491:android:d655c906b64125b7645986",
+        "android_client_info": {
+          "package_name": "com.beatx.bootstrap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7IT5SLntuFHeJuGmyB4prJavUbM9Tmrs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370804213491:android:f4a70277f2b54e6b645986",
+        "android_client_info": {
+          "package_name": "com.kioskguard.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7IT5SLntuFHeJuGmyB4prJavUbM9Tmrs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
